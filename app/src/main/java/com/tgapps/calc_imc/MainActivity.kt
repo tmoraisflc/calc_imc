@@ -1,5 +1,6 @@
 package com.tgapps.calc_imc
 
+import android.annotation.SuppressLint
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
@@ -23,6 +24,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.text.intl.Locale
 import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -39,6 +41,7 @@ class MainActivity : ComponentActivity() {
     }
 }
 
+@SuppressLint("DefaultLocale")
 @Composable
 fun ImcScreen(paddingValues: PaddingValues){
     var pesoText by remember { mutableStateOf("") }
@@ -75,11 +78,22 @@ fun ImcScreen(paddingValues: PaddingValues){
         )
 
         Button(
-            onClick = {
+            onClick = {val peso = pesoText.replace(",", ".").toDoubleOrNull()
+                val altura = alturaText.replace(",",".").toDoubleOrNull()
+
+                resultadoText = when {
+                    peso == null || altura == null -> "Preencha peso e altura com números válidos."
+                    altura <= 0.0 -> "Altura deve ser maior que zero."
+                    else -> {
+                        val imc = peso / (altura*altura)
+                       "IMC: ${String.format("%.2f", imc)}"
+                    }
+                }
             },
             modifier = Modifier.fillMaxWidth()
         ) {
             Text("Calcular")
         }
+        Text(text = resultadoText)
     }
 }
